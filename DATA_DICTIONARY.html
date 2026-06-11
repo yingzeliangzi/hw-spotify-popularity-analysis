@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>数据说明文件</title><style>
+@page { size: A4; margin: 18mm 16mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Microsoft YaHei", "微软雅黑", "PingFang SC", sans-serif;
+  font-size: 11.5pt; line-height: 1.7; color: #1a1a1a; max-width: 860px;
+  margin: 0 auto; padding: 8px 4px;
+}
+h1 { font-size: 21pt; color: #137a3e; border-bottom: 3px solid #1DB954; padding-bottom: 8px; }
+h2 { font-size: 16pt; color: #137a3e; border-left: 5px solid #1DB954; padding-left: 10px;
+     margin-top: 26px; page-break-after: avoid; }
+h3 { font-size: 13pt; color: #222; margin-top: 18px; page-break-after: avoid; }
+h4 { font-size: 11.5pt; color: #444; page-break-after: avoid; }
+p, li { text-align: justify; }
+blockquote { background: #f3faf5; border-left: 4px solid #1DB954; margin: 12px 0;
+             padding: 8px 14px; color: #234; border-radius: 0 6px 6px 0; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 10.5pt;
+        page-break-inside: avoid; }
+th, td { border: 1px solid #cfd8dc; padding: 6px 9px; text-align: left; vertical-align: top; }
+th { background: #e8f6ee; font-weight: 600; }
+tr:nth-child(even) td { background: #fafdfb; }
+img { max-width: 100%; height: auto; display: block; margin: 12px auto;
+      border: 1px solid #e2e8ec; border-radius: 4px; page-break-inside: avoid; }
+code { background: #eef2f4; padding: 1px 5px; border-radius: 4px;
+       font-family: Consolas, "Courier New", monospace; font-size: 0.92em; }
+hr { border: none; border-top: 1px solid #dde4e8; margin: 22px 0; }
+strong { color: #0d4d27; }
+</style></head>
+<body><h1>数据说明文件</h1>
+<h2>1. 数据来源</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据集</td>
+<td>Spotify Tracks Dataset</td>
+</tr>
+<tr>
+<td>来源平台</td>
+<td>Hugging Face Datasets</td>
+</tr>
+<tr>
+<td>作者 / 标识</td>
+<td>maharshipandya/spotify-tracks-dataset</td>
+</tr>
+<tr>
+<td>可点击链接</td>
+<td>https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset</td>
+</tr>
+<tr>
+<td>获取方式</td>
+<td>datasets.load_dataset("maharshipandya/spotify-tracks-dataset")或见 scripts/00_get_data.py</td>
+</tr>
+<tr>
+<td>数据性质</td>
+<td>Spotify Audio Features API 历史快照（接口已于 2024-11-27 对新应用关闭、2026-02 移除新应用 popularity，故只能用快照</td>
+</tr>
+<tr>
+<td>时效性</td>
+<td>2024-11 之前的一次性快照，不可增量更新</td>
+</tr>
+<tr>
+<td>许可 / 合规</td>
+<td>社区自声明许可，课堂非商业使用，注明来源、不商用、不再分发原始数据</td>
+</tr>
+</tbody>
+</table>
+<h3>选题归属说明</h3>
+<p>本作业完成的是 题目 1：Spotify 音乐流行度分析与预测。题目 1 原指定数据集为 zaheenhamidani/ultimate-spotify-tracks-db，本项目对其做了有据替换，改用同类的 Spotify 快照 maharshipandya/spotify-tracks-dataset，理由：</p>
+<ol>
+<li>两者均为 Spotify 同款 Audio Features 快照，字段对齐（音频特征 + popularity 目标 + genre + artists），分析方法与结论对题目 1 完全适用。</li>
+<li>maharshipandya 为 114 个 genre 的均衡采样、字段干净、零门槛，而且还无需 Kaggle token。</li>
+<li>去重后 89,578 首曲目的规模更利于稳健的交叉验证与高基数 artists 目标编码。</li>
+<li><del>想稍微给自己提提难度（）</del></li>
+</ol>
+<p>同时，本项目按题目 4 补齐了：数据来源说明、数据获取方案、数据说明文件、原始数据链接。</p>
+<h2>2. 数据规模</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>形状</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始（raw）</td>
+<td>114,000 行 × 21 列</td>
+<td>含导出索引列 Unnamed: 0（已删）</td>
+</tr>
+<tr>
+<td>清洗后（clean）</td>
+<td>89,578 行 × 22 列</td>
+<td>删 164 行物理无效记录，按 track_id 去重为每曲一行，新增 2 派生列</td>
+</tr>
+</tbody>
+</table>
+<h2>3. 字段字典（清洗后数据集 spotify_clean.parquet）</h2>
+<p>角色：目标 / 音频特征 / 元数据 / 标识 / 派生</p>
+<table>
+<thead>
+<tr>
+<th>列名</th>
+<th>类型</th>
+<th>角色</th>
+<th>含义</th>
+<th>取值范围 / 示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>track_id</td>
+<td>str</td>
+<td>标识</td>
+<td>Spotify 曲目唯一 ID（去重键）</td>
+<td>89,578 个唯一值，e.g. 0000vdREvCVMxbQTkS888c</td>
+</tr>
+<tr>
+<td>artists</td>
+<td>str</td>
+<td>元数据(高基数)</td>
+<td>表演艺人名（可含多位，分号/逗号分隔）→ artist 层目标编码输入</td>
+<td>31,387 个唯一值</td>
+</tr>
+<tr>
+<td>album_name</td>
+<td>str</td>
+<td>元数据</td>
+<td>专辑名（不进入模型）</td>
+<td>46,529 个唯一值</td>
+</tr>
+<tr>
+<td>track_name</td>
+<td>str</td>
+<td>元数据</td>
+<td>曲名（不进入模型）</td>
+<td>73,466 个唯一值</td>
+</tr>
+<tr>
+<td>popularity</td>
+<td>int64</td>
+<td>目标变量</td>
+<td>Spotify 流行度（近期加权热度分，非累计播放量）</td>
+<td>[0, 100]，均值 33.2、中位 33、std 20.6</td>
+</tr>
+<tr>
+<td>duration_ms</td>
+<td>int64</td>
+<td>音频/元数据</td>
+<td>时长（毫秒）→ 派生 duration_log 压缩长尾</td>
+<td>[15,833, 5,237,295]，均值 ≈229k（≈3.8 分钟）</td>
+</tr>
+<tr>
+<td>explicit</td>
+<td>bool</td>
+<td>元数据(低基数)</td>
+<td>是否含敏感歌词</td>
+<td>{False, True}</td>
+</tr>
+<tr>
+<td>danceability</td>
+<td>float64</td>
+<td>音频</td>
+<td>适合舞动程度</td>
+<td>[0.051, 0.985]，均值 0.563</td>
+</tr>
+<tr>
+<td>energy</td>
+<td>float64</td>
+<td>音频</td>
+<td>能量/强度感</td>
+<td>[2.0e-5, 1.0]，均值 0.635</td>
+</tr>
+<tr>
+<td>key</td>
+<td>int16</td>
+<td>音频(类别)</td>
+<td>调性（Pitch class，数值无大小义）→ OneHot</td>
+<td>{0,1,…,11}（12 类）</td>
+</tr>
+<tr>
+<td>loudness</td>
+<td>float64</td>
+<td>音频</td>
+<td>整体响度（分贝）</td>
+<td>[-46.6, 4.53] dB，均值 −8.47</td>
+</tr>
+<tr>
+<td>mode</td>
+<td>int16</td>
+<td>音频(类别)</td>
+<td>调式（1=大调，0=小调）→ OneHot</td>
+<td>{0, 1}</td>
+</tr>
+<tr>
+<td>speechiness</td>
+<td>float64</td>
+<td>音频</td>
+<td>人声/口语占比</td>
+<td>[0.022, 0.965]，均值 0.088（高度右偏）</td>
+</tr>
+<tr>
+<td>acousticness</td>
+<td>float64</td>
+<td>音频</td>
+<td>原声/不插电程度</td>
+<td>[0, 0.996]，均值 0.328</td>
+</tr>
+<tr>
+<td>instrumentalness</td>
+<td>float64</td>
+<td>音频</td>
+<td>纯器乐（无人声）程度</td>
+<td>[0, 1]，均值 0.173（中位 0，高度右偏）</td>
+</tr>
+<tr>
+<td>liveness</td>
+<td>float64</td>
+<td>音频</td>
+<td>现场/观众感</td>
+<td>[0.009, 1.0]，均值 0.217</td>
+</tr>
+<tr>
+<td>valence</td>
+<td>float64</td>
+<td>音频</td>
+<td>情绪正向度（愉悦↔消极）</td>
+<td>[0, 0.995]，均值 0.470</td>
+</tr>
+<tr>
+<td>tempo</td>
+<td>float64</td>
+<td>音频</td>
+<td>速度（BPM）</td>
+<td>[30.2, 243]，均值 122</td>
+</tr>
+<tr>
+<td>time_signature</td>
+<td>int16</td>
+<td>音频(类别)</td>
+<td>拍号（每小节拍数）→ OneHot</td>
+<td>{1, 3, 4, 5}</td>
+</tr>
+<tr>
+<td>genre</td>
+<td>str</td>
+<td>类别(高基数)</td>
+<td>主 genre（去重保留首条）→ context 层目标编码输入（原列名 track_genre）</td>
+<td>114 个唯一值</td>
+</tr>
+<tr>
+<td>n_genres</td>
+<td>int64</td>
+<td>派生特征</td>
+<td>该曲在原始数据中归属的 genre 数（去重前统计）</td>
+<td>{1,…,9}，均值 1.27</td>
+</tr>
+<tr>
+<td>pop_is_zero</td>
+<td>int32</td>
+<td>派生标记</td>
+<td>popularity == 0 标记（供 EDA 诊断，D9）</td>
+<td>{0, 1}，1 占比 10.5%</td>
+</tr>
+</tbody>
+</table>
+<h3>建模期派生列</h3>
+<table>
+<thead>
+<tr>
+<th>列名</th>
+<th>来源</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>duration_log</td>
+<td>log1p(duration_ms)</td>
+<td>目标无关的安全变换，压缩 87 分钟长尾（src/features.py）</td>
+</tr>
+<tr>
+<td>genre/artists 目标编码</td>
+<td>TargetEncoder(target_type="continuous")</td>
+<td>仅在训练折 fit，交叉拟合防泄漏</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 与分析目标的关系</h2>
+<ul>
+<li>popularity：被预测对象，二分类阈值 ≥50（约 Top 25%）。</li>
+<li>音频特征：创作端可控杠杆，但实证关联极弱（线性 R²≈0.03）。</li>
+<li>genre / artists：流行度的真实主驱动 / 强混杂，artists 须用按艺人分组的评估（GroupKFold）防止记忆已知艺人高估。</li>
+</ul></body></html>

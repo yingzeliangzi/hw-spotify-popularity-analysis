@@ -1,0 +1,20 @@
+# Python >= 3.10
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.4
+matplotlib>=3.7
+seaborn>=0.13
+scipy>=1.10
+pyarrow>=12.0
+xgboost>=2.0
+lightgbm>=4.0
+datasets>=2.14
+requests>=2.31
+
+# GPU 神经网络对比（可选，需 Python 3.12 + AMD ROCm 或 NVIDIA CUDA）
+# torch 须按硬件单独安装，本项目实测 torch==2.9.1+rocm7.2.1 (AMD RX 9070 XT)
+# torch>=2.9
+
+# 分析报告导出（可选）
+# markdown>=3.5
+# playwright>=1.40
